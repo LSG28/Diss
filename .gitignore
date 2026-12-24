@@ -2,3 +2,4 @@ __pycache__/
 .pytest_cache/
 output/injury_rf/model.joblib
 output/injury_rf/out_of_fold_predictions.csv
+output/bayesian/daily_risk.csv

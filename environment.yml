@@ -15,3 +15,7 @@ dependencies:
   - scikit-learn
   - matplotlib
   - joblib
+  - scipy
+  - pymc
+  - nutpie
+  - arviz
