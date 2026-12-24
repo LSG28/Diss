@@ -11,3 +11,7 @@ dependencies:
   - dataclasses
   - isort
   - pre_commit
+  - pyarrow
+  - scikit-learn
+  - matplotlib
+  - joblib
