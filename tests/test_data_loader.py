@@ -31,6 +31,18 @@ test_records_df = pd.DataFrame({
         "Ctl42":np.zeros(12), })
 
 wellness_sheets = {
+    "Game Performance": pd.DataFrame(
+        {
+            "Date": ["03.01.2000"],
+            "Player": ["A"],
+            "Team Overall Performance": [7],
+            "Individual Offensive Performance": [6],
+            "Individual Defensive Performance": [5],
+        }
+    ),
+    "Illness": pd.DataFrame(
+        {"Date": ["04.01.2000"], "Player": ["B"], "Problems": ["cough"]}
+    ),
     "Injury": pd.DataFrame(
         {
             "Date": ["01.01.2000", "02.02.2000", "10.02.2000"],
@@ -203,9 +215,17 @@ record_sheets = {
 
 def test_initialise_players():
     """More tests should be implemented."""
-    output = initialise_players(wellness_sheets, record_sheets)
-    assert output["0"].name == "A"
-    assert output["3"].name == "D"
+    name_mapping = {"0": "A", "1": "B", "2": "C", "3": "D"}
+    output = initialise_players(wellness_sheets, record_sheets, name_mapping)
+    # Players are stored under their pseudonym, not their original name.
+    assert list(output) == ["0", "1", "2", "3"]
+    assert output["0"].name == "0"
+    assert output["3"].name == "3"
+    assert output["0"].injury_ts.tolist() == [1] + [0] * 11
+    assert output["3"].injury_ts.sum() == 0
+    assert [p.team_performance for p in output["0"].performance] == [7]
+    assert [i.problems for i in output["1"].illness] == ["cough"]
+    assert output["0"].illness == []
     assert output["1"].stress.equals(
         pd.Series(
             [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, np.nan, np.nan],
