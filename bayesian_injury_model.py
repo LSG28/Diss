@@ -156,7 +156,10 @@ def compiled_model(n_players: int):
 
         a = pm.NormalMixture("a", w=base_w, mu=pm.math.stack([base_mu, base_mu]), sigma=base_sd)
         b = pm.StudentT("b", nu=coef_nu, mu=0, sigma=coef_scale, shape=len(FEATURES))
-        sigma = pm.HalfStudentT("sigma", nu=3, sigma=sigma_scale)
+        # Sampled with a free sign, then used as |sigma| (see `fit`). Because z is
+        # symmetric this is the same model as sigma ~ half-t(3), but the sampler no
+        # longer gets stuck in the long tail that log(sigma) has near zero.
+        sigma = pm.StudentT("sigma", nu=3, mu=0, sigma=sigma_scale)
         z = pm.Normal("z", 0, 1, shape=n_players)
         eta = a + pm.math.dot(X, b) + frailty_on * sigma * z[player]
         # Bernoulli log-likelihood, y * eta - log(1 + exp(eta)), written out because
@@ -192,6 +195,8 @@ def fit(df, players, baseline, train=None, use=FEATURES, frailty=True, priors={}
     trace = nutpie.sample(model, draws=draws, tune=tune, chains=chains, cores=cores,
                           target_accept=target_accept, seed=SEED, progress_bar=False)
     post = trace.posterior
+    post["z"] = post["z"] * np.sign(post["sigma"])
+    post["sigma"] = np.abs(post["sigma"])
     flat = {k: post[k].to_numpy().reshape(chains * draws, *post[k].shape[2:])
             for k in ("a", "b", "sigma", "z")}
     flat["sigma"] = flat["sigma"] * float(frailty)
@@ -276,7 +281,7 @@ VARIANTS = {
 
 
 def fold_job(df, players, baseline, train, test, draws, options):
-    result = fit(df, players, baseline, train=train, draws=draws, tune=max(draws, 100),
+    result = fit(df, players, baseline, train=train, draws=draws, tune=min(max(draws, 100), 500),
                  chains=2, cores=1, **options)
     h = daily_risk(result, df[test], players)
     return h.mean(axis=0), weekly_risk(h).mean(axis=0), diagnostics(result["trace"])
@@ -304,7 +309,7 @@ def validation_row(df, day, week, reference_day=None) -> dict:
     return row
 
 
-def validate(repeats=3, draws=500):
+def validate(repeats=3, draws=1000):
     """Held-out players (repeated 5-fold) and a held-out later season."""
     OUTPUT.mkdir(parents=True, exist_ok=True)
     teams = rf.load_teams()
@@ -329,9 +334,13 @@ def validate(repeats=3, draws=500):
     out = joblib.Parallel(n_jobs=-1)(
         joblib.delayed(fold_job)(df, players, baseline, as_mask(tr), as_mask(te), draws, VARIANTS[name])
         for name, (_, _, tr, te) in jobs)
-    print("worst r-hat %.3f, lowest ESS %.0f, divergences %d over %d fits" % (
-        max(o[2]["max_rhat"] for o in out), min(o[2]["min_ess_bulk"] for o in out),
-        sum(o[2]["divergences"] for o in out), len(out)))
+    convergence = (
+        pd.DataFrame([{"model": name, **o[2]} for (name, _), o in zip(jobs, out)])
+        .groupby("model", sort=False)
+        .agg(fits=("max_rhat", "size"), worst_rhat=("max_rhat", "max"),
+             lowest_ess=("min_ess_bulk", "min"), divergences=("divergences", "sum")))
+    convergence.to_csv(OUTPUT / "validation_convergence.csv")
+    print(convergence.round(3).to_string())
 
     # The random forest on the same splits and rows, for the 7-day outcome.
     rf_data = df[["player", "date"]].merge(
@@ -428,7 +437,7 @@ def sensitivity_job(name, options, draws):
             **diagnostics(r["trace"])}
 
 
-def prior_sensitivity(draws=500):
+def prior_sensitivity(draws=1000):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     rows = joblib.Parallel(n_jobs=-1)(
         joblib.delayed(sensitivity_job)(k, v, draws) for k, v in SENSITIVITY.items())
@@ -510,7 +519,7 @@ LABELS = {
 }
 
 
-def main(draws=1500):
+def main(draws=2000):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.labelcolor": MUTED,
                          "xtick.color": MUTED, "ytick.color": INK})

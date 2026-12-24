@@ -41,3 +41,19 @@ def test_design_matrix_scales_with_reference_and_drops_unused():
     x = m.design_matrix(df, df.iloc[:2], use=["acute_load"])
     assert x[:, 0] == pytest.approx([-1 / 2 ** 0.5, 1 / 2 ** 0.5, 3 / 2 ** 0.5, 0])
     assert (x[:, 1:] == 0).all()
+
+
+def test_model_recovers_known_effects():
+    rng = np.random.default_rng(0)
+    n, players = 6000, pd.Index([f"P{i}" for i in range(20)])
+    df = pd.DataFrame(rng.normal(size=(n, len(m.FEATURES))), columns=m.FEATURES)
+    df["player"] = rng.choice(players, n)
+    effect = 0.8 * rng.normal(size=20)[players.get_indexer(df["player"])]
+    eta = -3 + 0.7 * df["acute_load"] - 0.7 * df["soreness"] + effect
+    df["target"] = rng.binomial(1, m.expit(eta))
+    r = m.fit(df, players, (-3.0, 0.5), chains=2, cores=1, draws=300, tune=300)
+    low, high = np.percentile(r["draws"]["b"], [0.5, 99.5], axis=0)
+    truth = [{"acute_load": 0.7, "soreness": -0.7}.get(f, 0.0) for f in m.FEATURES]
+    assert ((low < truth) & (truth < high)).all()
+    assert (r["draws"]["sigma"] > 0).all()
+    assert 0.4 < np.median(r["draws"]["sigma"]) < 1.4
