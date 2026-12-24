@@ -15,6 +15,7 @@ from preprocessing.data_loader import (
     SoccerPlayer,
     Team,
     create_ts_of_injures,
+    mark_dates,
 )
 
 
@@ -62,7 +63,7 @@ def initialise_illness(
     illness: Dict = {name: [] for name in names}
     for name, illness_by_player in illness_df.groupby("player_name"):
         illness[name] = []
-        for _, row in illness_df.iterrows():
+        for _, row in illness_by_player.iterrows():
             illness[name].append(
                 Illness(row["player_name"], row["problems"], row["timestamp"])
             )
@@ -210,13 +211,8 @@ def get_team_game_performance(players: List[SoccerPlayer]) -> pd.DataFrame:
 
 
 def get_game_ts(time_index: pd.Index, time_stamps: pd.Series) -> pd.Series:
-    """Extract the times when injuries occurred. For now only the time stamps are extracted and
-    an injury is binary event. However, there are more information stored and can be extracted, like
-    how many, injuries, what is injured and severity."""
-    binary_timeseries = {
-        time: (0 if time not in time_stamps else 1) for time in time_index.tolist()
-    }
-    return pd.Series(binary_timeseries.values(), index=binary_timeseries.keys())
+    """Binary series that is 1 on days with a reported game performance."""
+    return mark_dates(time_index, time_stamps)
 
 
 def generate_team(players: List[SoccerPlayer], team_name: str) -> Team:

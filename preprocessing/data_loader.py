@@ -326,18 +326,22 @@ def create_game_ts(time_index: pd.Index, game_performance: pd.DataFrame):
     )
 
 
+def mark_dates(time_index: pd.Index, timestamps) -> pd.Series:
+    """Series over time_index that is 1 on days found in timestamps and 0 elsewhere.
+
+    Timestamps are strings such as "20.03.2020" while the index may hold datetimes,
+    so both are parsed before they are compared."""
+    date_format = "%d.%m.%Y"
+    marked = pd.to_datetime(list(timestamps), format=date_format).normalize()
+    dates = pd.to_datetime(time_index, format=date_format).normalize()
+    return pd.Series(dates.isin(marked).astype("int64"), index=time_index)
+
+
 def create_ts_of_injures(time_index: pd.Index, injuries: List[Injury]):
     """Extract the times when injuries occurred. For now only the time stamps are extracted and
     an injury is binary event. However, there are more information stored and can be extracted, like
     how many, injuries, what is injured and severity."""
-    # Injury timestamps are strings such as "20.03.2020" while the index may hold
-    # datetimes, so both are parsed before they are compared.
-    date_format = "%d.%m.%Y"
-    injury_dates = pd.to_datetime(
-        [injury.timestamp for injury in injuries], format=date_format
-    ).normalize()
-    dates = pd.to_datetime(time_index, format=date_format).normalize()
-    return pd.Series(dates.isin(injury_dates).astype("int64"), index=time_index)
+    return mark_dates(time_index, [injury.timestamp for injury in injuries])
 
 
 def initialise_players(
