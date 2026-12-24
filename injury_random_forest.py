@@ -10,7 +10,7 @@ Outputs go to output/injury_rf/.
 Design notes
 ------------
 * Labels come from ``player.injuries``. ``player.injury_ts`` is NOT used: it is
-  all zeros, because the loader compares string dates with datetimes.
+  all zeros in the committed teams.pkl, which predates the loader fix.
 * Players re-report the same injury for weeks, so reports are merged into
   episodes. Only the first day of an episode counts as an injury, and days on
   which a player is already injured are excluded.
