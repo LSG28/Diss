@@ -27,3 +27,18 @@ We also provide a script to store the class based data representation as pickle 
 <pre><code>soccer_dataset/preprocessing/run_team_pickle_generation.py
 </code></pre>
 
+
+### Injury prediction (random forest)
+
+<pre><code>python injury_random_forest.py                # train, validate, plot
+python injury_random_forest.py --sensitivity  # other horizons / episode definitions
+</code></pre>
+
+For each player-day the model scores the risk that a new injury episode starts
+in the next 7 days. Results are written to `output/injury_rf/`. The risk score
+ranks days; it is not a calibrated probability.
+
+Only 19 injury episodes (11 players) are usable, so treat the results as
+exploratory. The "INVALID random row split" row in `results.csv` shows what
+happens when days from one player fall in both training and test data; do not
+quote it as performance.

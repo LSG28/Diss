@@ -1,0 +1,10 @@
+{
+  "player_days": 19938,
+  "players": 50,
+  "positive_days": 122,
+  "injury_episodes": 19,
+  "injured_players": 11,
+  "features": 25,
+  "horizon_days": 7,
+  "episode_gap_days": 14
+}
