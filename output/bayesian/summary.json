@@ -1,0 +1,36 @@
+{
+  "player_days_at_risk": 20198,
+  "players": 50,
+  "onsets": 18,
+  "players_with_onset": 10,
+  "hours_per_day_at_risk": 0.9157680628445061,
+  "observed_onsets_per_1000h": 0.9731474381443159,
+  "published_daily_risk": 0.007842286317171064,
+  "missing_predictors": {
+    "acute_load": 0.0,
+    "chronic_load": 0.0,
+    "fatigue": 0.039,
+    "soreness": 0.039,
+    "sleep_quality": 0.039,
+    "mood": 0.039,
+    "prior_injury": 0.0,
+    "team_a": 0.0
+  },
+  "prior_simulated_onsets_5_50_95": [
+    28.950000000000003,
+    368.5,
+    3375.0499999999965
+  ],
+  "player_sd_2.5_50_97.5": [
+    0.015899520005009313,
+    0.33669525245178483,
+    1.4062475754302661
+  ],
+  "median_7d_risk": 0.003372075752431869,
+  "median_interval_low": 0.0005227864487331868,
+  "median_interval_high": 0.013244130546530626,
+  "median_high_to_low_ratio": 26.812169115450963,
+  "max_rhat": 1.0030841982216305,
+  "min_ess_bulk": 2178.896309580735,
+  "divergences": 0
+}
