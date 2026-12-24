@@ -1,0 +1,6 @@
+statistic,observed,simulated_median,low,high,p_at_least_observed
+Total onsets,18,18.0,8.0,38.0,0.5395
+Players with an onset,10,13.0,6.0,20.0,0.8175
+Most onsets for one player,3,3.0,1.0,9.0,0.6825
+Onsets after a previous injury,12,10.0,3.0,22.0,0.416
+Onsets in Team A,16,15.0,6.0,32.0,0.4815

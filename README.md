@@ -42,3 +42,12 @@ Only 19 injury episodes (11 players) are usable, so treat the results as
 exploratory. The "INVALID random row split" row in `results.csv` shows what
 happens when days from one player fall in both training and test data; do not
 quote it as performance.
+
+### Bayesian injury model (first draft)
+
+<pre><code>python bayesian_injury_model.py                      # fit, check, plot (a few minutes)
+python bayesian_injury_model.py --prior-sensitivity  # several minutes
+python bayesian_injury_model.py --validate           # 15-20 minutes on 4 cores
+</code></pre>
+
+Specification, results and limitations: `docs/bayesian_model_draft.md`.
